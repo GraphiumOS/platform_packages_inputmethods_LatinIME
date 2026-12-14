@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
 /*
-**
-** Copyright 2008, The Android Open Source Project
+** Copyright 2026, GraphiumOS
 **
 ** Licensed under the Apache License, Version 2.0 (the "License");
 ** you may not use this file except in compliance with the License.
@@ -17,7 +16,10 @@
 ** limitations under the License.
 */
 -->
-
+<!--
+  The page of "!?#": every symbol on one page (the former two symbol pages), with "123" back to
+  the number pad.
+-->
 <merge
     xmlns:latin="http://schemas.android.com/apk/res/com.android.inputmethod.latin"
 >
@@ -29,24 +31,33 @@
         latin:keyWidth="10%p"
     >
         <include
-            latin:keyboardLayout="@xml/rowkeys_symbols_shift1" />
+            latin:keyboardLayout="@xml/rowkeys_symbols2"
+            latin:keyXPos="5%p" />
     </Row>
     <Row
         latin:keyWidth="10%p"
     >
         <include
-            latin:keyXPos="5%p"
+            latin:keyboardLayout="@xml/rowkeys_symbols_shift1" />
+    </Row>
+    <Row
+        latin:keyWidth="7.142%p"
+    >
+        <include
             latin:keyboardLayout="@xml/rowkeys_symbols_shift2" />
+        <include
+            latin:keyboardLayout="@xml/rowkeys_symbols_shift3" />
     </Row>
     <Row
         latin:keyWidth="10%p"
     >
         <Key
             latin:keyStyle="backFromMoreSymbolKeyStyle"
+            latin:keySpec="123|!code/key_shift"
             latin:keyWidth="15%p"
             latin:visualInsetsRight="1%p" />
         <include
-            latin:keyboardLayout="@xml/rowkeys_symbols_shift3" />
+            latin:keyboardLayout="@xml/rowkeys_symbols3" />
         <Key
             latin:keyStyle="deleteKeyStyle"
             latin:keyWidth="fillRight"
@@ -59,8 +70,27 @@
         <Key
             latin:keyStyle="toAlphaKeyStyle"
             latin:keyWidth="15%p" />
-        <include
-            latin:keyboardLayout="@xml/row_symbols_shift4" />
+        <Key
+            latin:keySpec="!text/keyspec_comma"
+            latin:keyWidth="9%p" />
+        <!-- GraphiumOS: at the same place and width as the "!?#" key of the number page
+             (rows_symbols.xml). The page switches as soon as that key is pressed, so another key
+             here would be typed when the finger lifts. -->
+        <Key
+            latin:keyStyle="backFromMoreSymbolKeyStyle"
+            latin:keySpec="123|!code/key_shift"
+            latin:keyWidth="13%p" />
+        <Key
+            latin:keySpec="_" />
+        <Key
+            latin:keyStyle="spaceKeyStyle"
+            latin:keyWidth="18%p" />
+        <Key
+            latin:keySpec="/" />
+        <!-- U+2026: "…" HORIZONTAL ELLIPSIS -->
+        <Key
+            latin:keySpec="."
+            latin:moreKeys="&#x2026;" />
         <Key
             latin:keyStyle="enterKeyStyle"
             latin:keyWidth="fillRight" />

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  GraphiumOS keyboard colors in the style of Gboard: separate rounded keys on a tinted background,
+  functional keys in a stronger tone. These are the fallbacks; values-v31 takes them from the
+  wallpaper colors (Material You).
+-->
+<resources>
+    <color name="gb_background_dark">#001B33</color>
+    <color name="gb_key_dark">#00325A</color>
+    <color name="gb_key_pressed_dark">#004A80</color>
+    <color name="gb_functional_dark">#0063A8</color>
+    <color name="gb_functional_pressed_dark">#2B7FC6</color>
+    <color name="gb_text_dark">#D1E4FF</color>
+    <color name="gb_hint_dark">#99D1E4FF</color>
+
+    <color name="gb_background_light">#E1E9F3</color>
+    <color name="gb_key_light">#FCFCFF</color>
+    <color name="gb_key_pressed_light">#C6D4E6</color>
+    <color name="gb_functional_light">#B4D2F5</color>
+    <color name="gb_functional_pressed_light">#8FB9EC</color>
+    <color name="gb_text_light">#1A1C1E</color>
+    <color name="gb_hint_light">#991A1C1E</color>
+</resources>

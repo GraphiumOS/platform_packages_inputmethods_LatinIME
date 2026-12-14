@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GraphiumOS keyboard colors from the wallpaper (Material You), in the style of Gboard. -->
+<resources>
+    <color name="gb_background_dark">@android:color/system_accent1_900</color>
+    <color name="gb_key_dark">@android:color/system_accent1_800</color>
+    <color name="gb_key_pressed_dark">@android:color/system_accent1_700</color>
+    <color name="gb_functional_dark">@android:color/system_accent1_600</color>
+    <color name="gb_functional_pressed_dark">@android:color/system_accent1_500</color>
+    <color name="gb_text_dark">@android:color/system_accent1_100</color>
+    <color name="gb_hint_dark">@android:color/system_accent1_300</color>
+
+    <color name="gb_background_light">@android:color/system_neutral2_100</color>
+    <color name="gb_key_light">@android:color/system_neutral1_10</color>
+    <color name="gb_key_pressed_light">@android:color/system_neutral2_200</color>
+    <color name="gb_functional_light">@android:color/system_accent1_200</color>
+    <color name="gb_functional_pressed_light">@android:color/system_accent1_300</color>
+    <color name="gb_text_light">@android:color/system_neutral1_900</color>
+    <color name="gb_hint_light">@android:color/system_neutral2_500</color>
+</resources>

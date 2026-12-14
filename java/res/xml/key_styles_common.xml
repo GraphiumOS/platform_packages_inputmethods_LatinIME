@@ -85,14 +85,13 @@
                 latin:keyActionFlags="noKeyPreview"
                 latin:backgroundType="action" />
         </case>
-        <!-- keyboardTheme="LXXLight|LXXDark" -->
+        <!-- keyboardTheme="LXXLight|LXXDark": a regular key, like Gboard. -->
         <default>
             <key-style
                 latin:styleName="emojiKeyStyle"
                 latin:keySpec="!icon/emoji_action_key|!code/key_emoji"
-                latin:keyLabelFlags="keepBackgroundAspectRatio"
                 latin:keyActionFlags="noKeyPreview"
-                latin:backgroundType="action" />
+                latin:backgroundType="normal" />
         </default>
     </switch>
     <include

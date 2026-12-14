@@ -44,18 +44,18 @@
         name="KeyboardView.LXX_Light"
         parent="KeyboardView.LXX"
     >
-        <item name="android:background">@drawable/keyboard_background_lxx_light</item>
+        <item name="android:background">@color/gb_background_light</item>
         <item name="keyBackground">@drawable/btn_keyboard_key_lxx_light</item>
         <item name="functionalKeyBackground">@drawable/btn_keyboard_key_functional_lxx_light</item>
         <item name="spacebarBackground">@drawable/btn_keyboard_spacebar_lxx_light</item>
-        <item name="keyTextColor">@color/key_text_color_lxx_light</item>
-        <item name="keyTextInactivatedColor">@color/key_text_inactive_color_lxx_light</item>
-        <item name="functionalTextColor">@color/key_functional_text_color_lxx_light</item>
-        <item name="keyHintLetterColor">@color/key_hint_letter_color_lxx_light</item>
-        <item name="keyHintLabelColor">@color/key_text_inactive_color_lxx_light</item>
-        <item name="keyShiftedLetterHintInactivatedColor">@color/key_text_inactive_color_lxx_light</item>
-        <item name="keyShiftedLetterHintActivatedColor">@color/key_text_color_lxx_light</item>
-        <item name="keyPreviewTextColor">@color/key_text_color_lxx_light</item>
+        <item name="keyTextColor">@color/gb_text_light</item>
+        <item name="keyTextInactivatedColor">@color/gb_hint_light</item>
+        <item name="functionalTextColor">@color/gb_text_light</item>
+        <item name="keyHintLetterColor">@color/gb_hint_light</item>
+        <item name="keyHintLabelColor">@color/gb_hint_light</item>
+        <item name="keyShiftedLetterHintInactivatedColor">@color/gb_hint_light</item>
+        <item name="keyShiftedLetterHintActivatedColor">@color/gb_text_light</item>
+        <item name="keyPreviewTextColor">@color/gb_text_light</item>
     </style>
     <style
         name="MainKeyboardView.LXX_Light"
@@ -140,7 +140,7 @@
         <item name="centerSuggestionPercentile">@fraction/config_center_suggestion_percentile</item>
         <item name="maxMoreSuggestionsRow">@integer/config_max_more_suggestions_row</item>
         <item name="minMoreSuggestionsWidth">@fraction/config_min_more_suggestions_width</item>
-        <item name="android:background">@drawable/keyboard_suggest_strip_lxx_light</item>
+        <item name="android:background">@color/gb_background_light</item>
         <item name="android:src">@drawable/suggestions_strip_divider_lxx_light</item>
         <item name="suggestionStripOptions">autoCorrectBold|validTypedWordBold</item>
         <item name="colorValidTypedWord">@color/typed_word_color_lxx_light</item>
@@ -154,18 +154,18 @@
         parent="SuggestionWord"
     >
         <item name="android:background">@drawable/btn_suggestion_lxx_light</item>
-        <item name="android:textColor">@color/highlight_color_lxx_light</item>
+        <item name="android:textColor">@color/gb_text_light</item>
     </style>
     <style
         name="PasteButton.LXX_Light"
         parent="PasteButton"
     >
-        <item name="android:background">@drawable/btn_paste_lxx_light</item>
+        <item name="android:background">@drawable/btn_paste_gb_light</item>
     </style>
     <style
         name="PasteButtonText.LXX_Light"
         parent="PasteButtonText"
     >
-        <item name="android:textColor">@color/key_text_color_lxx_light</item>
+        <item name="android:textColor">@color/gb_text_light</item>
     </style>
 </resources>

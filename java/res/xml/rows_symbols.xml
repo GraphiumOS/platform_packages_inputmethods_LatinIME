@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
 /*
-**
-** Copyright 2011, The Android Open Source Project
+** Copyright 2026, GraphiumOS
 **
 ** Licensed under the Apache License, Version 2.0 (the "License");
 ** you may not use this file except in compliance with the License.
@@ -17,7 +16,10 @@
 ** limitations under the License.
 */
 -->
-
+<!--
+  The page of "?123", laid out like Gboard: a number pad with + - * on the left, % space and
+  delete on the right, and "!?#" for all the symbols (the page of rows_symbols_shift).
+-->
 <merge
     xmlns:latin="http://schemas.android.com/apk/res/com.android.inputmethod.latin"
 >
@@ -26,41 +28,85 @@
     <include
         latin:keyboardLayout="@xml/key_styles_currency" />
     <Row
-        latin:keyWidth="10%p"
-    >
-        <include
-            latin:keyboardLayout="@xml/rowkeys_symbols1" />
-    </Row>
-    <Row
-        latin:keyWidth="10%p"
-    >
-        <include
-            latin:keyboardLayout="@xml/rowkeys_symbols2"
-            latin:keyXPos="5%p" />
-    </Row>
-    <Row
-        latin:keyWidth="10%p"
+        latin:keyWidth="23.333%p"
     >
         <Key
-            latin:keyStyle="toMoreSymbolKeyStyle"
+            latin:keySpec="+"
+            latin:moreKeys="&#x00B1;"
             latin:keyWidth="15%p"
-            latin:visualInsetsRight="1%p" />
-        <include
-            latin:keyboardLayout="@xml/rowkeys_symbols3" />
+            latin:backgroundType="functional" />
+        <Key
+            latin:keySpec="1" />
+        <Key
+            latin:keySpec="2" />
+        <Key
+            latin:keySpec="3" />
+        <Key
+            latin:keySpec="!text/keyspec_symbols_percent"
+            latin:keyWidth="fillRight"
+            latin:backgroundType="functional" />
+    </Row>
+    <Row
+        latin:keyWidth="23.333%p"
+    >
+        <Key
+            latin:keySpec="-"
+            latin:moreKeys="_,&#x2013;,&#x2014;"
+            latin:keyWidth="15%p"
+            latin:backgroundType="functional" />
+        <Key
+            latin:keySpec="4" />
+        <Key
+            latin:keySpec="5" />
+        <Key
+            latin:keySpec="6" />
+        <Key
+            latin:keySpec="&#x2423;|!code/key_space"
+            latin:keyActionFlags="noKeyPreview|enableLongPress"
+            latin:keyWidth="fillRight"
+            latin:backgroundType="functional" />
+    </Row>
+    <Row
+        latin:keyWidth="23.333%p"
+    >
+        <Key
+            latin:keySpec="*"
+            latin:moreKeys="/,&#x00D7;,&#x00F7;"
+            latin:keyWidth="15%p"
+            latin:backgroundType="functional" />
+        <Key
+            latin:keySpec="7" />
+        <Key
+            latin:keySpec="8" />
+        <Key
+            latin:keySpec="9" />
         <Key
             latin:keyStyle="deleteKeyStyle"
-            latin:keyWidth="fillRight"
-            latin:visualInsetsLeft="1%p" />
+            latin:keyWidth="fillRight" />
     </Row>
     <Row
-        latin:keyWidth="10%p"
+        latin:keyWidth="9%p"
         latin:backgroundType="functional"
     >
         <Key
             latin:keyStyle="toAlphaKeyStyle"
             latin:keyWidth="15%p" />
-        <include
-            latin:keyboardLayout="@xml/row_symbols4" />
+        <Key
+            latin:keySpec="!text/keyspec_comma" />
+        <Key
+            latin:keyStyle="toMoreSymbolKeyStyle"
+            latin:keySpec="\!?#|!code/key_shift"
+            latin:keyWidth="13%p" />
+        <Key
+            latin:keySpec="0"
+            latin:keyWidth="23.333%p"
+            latin:backgroundType="normal" />
+        <Key
+            latin:keySpec="="
+            latin:moreKeys="/,&#x2260;,&#x2248;"
+            latin:keyWidth="11.667%p" />
+        <Key
+            latin:keySpec="!text/keyspec_period" />
         <Key
             latin:keyStyle="enterKeyStyle"
             latin:keyWidth="fillRight" />
