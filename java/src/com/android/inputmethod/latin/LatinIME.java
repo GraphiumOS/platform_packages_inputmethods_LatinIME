@@ -32,6 +32,8 @@ import android.content.IntentFilter;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.inputmethodservice.InputMethodService;
 import android.media.AudioManager;
 import android.os.Build;
@@ -50,6 +52,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup.LayoutParams;
 import android.view.Window;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.view.inputmethod.CompletionInfo;
 import android.view.inputmethod.EditorInfo;
@@ -2184,10 +2187,42 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     private void setNavigationBarVisibility(final boolean visible) {
         if (BuildCompatUtils.EFFECTIVE_SDK_INT > Build.VERSION_CODES.M) {
-            // For N and later, IMEs can specify Color.TRANSPARENT to make the navigation bar
-            // transparent.  For other colors the system uses the default color.
-            getWindow().getWindow().setNavigationBarColor(
-                    visible ? Color.BLACK : Color.TRANSPARENT);
+            final Window window = getWindow().getWindow();
+            if (window == null) return;
+            if (!visible) {
+                // For N and later, IMEs can specify Color.TRANSPARENT to make the navigation bar
+                // transparent.  For other colors the system uses the default color.
+                window.setNavigationBarColor(Color.TRANSPARENT);
+                return;
+            }
+            // GraphiumOS: the navigation (gesture) bar has the color of the keyboard, not black,
+            // and its handle is dark on a light keyboard.
+            final int color = keyboardBackgroundColor();
+            window.setNavigationBarColor(color);
+            if (BuildCompatUtils.EFFECTIVE_SDK_INT >= Build.VERSION_CODES.Q) {
+                window.setNavigationBarContrastEnforced(false);
+            }
+            if (BuildCompatUtils.EFFECTIVE_SDK_INT >= Build.VERSION_CODES.R) {
+                final WindowInsetsController controller = window.getInsetsController();
+                if (controller != null) {
+                    final double luminance = 0.299 * Color.red(color) + 0.587 * Color.green(color)
+                            + 0.114 * Color.blue(color);
+                    controller.setSystemBarsAppearance(
+                            luminance > 150 ? WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+                                    : 0,
+                            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+                }
+            }
         }
+    }
+
+    /** The background color of the current keyboard theme (light, dark or Material You). */
+    private int keyboardBackgroundColor() {
+        final MainKeyboardView keyboardView = mKeyboardSwitcher.getMainKeyboardView();
+        final Drawable background = keyboardView != null ? keyboardView.getBackground() : null;
+        if (background instanceof ColorDrawable) {
+            return 0xFF000000 | ((ColorDrawable) background).getColor();
+        }
+        return Color.BLACK;
     }
 }

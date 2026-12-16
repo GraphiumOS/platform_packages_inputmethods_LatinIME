@@ -214,12 +214,13 @@
                 latin:backgroundType="action"
                 latin:parentStyle="navigateMoreKeysStyle" />
         </case>
-        <!-- keyboardTheme="LXXLight|LXXDark" -->
+        <!-- keyboardTheme="LXXLight|LXXDark": the pill background has no intrinsic size, so it
+             must fill the key. Keeping the aspect ratio drew it as a square of the longer side. -->
         <default>
             <key-style
                 latin:styleName="defaultEnterKeyStyle"
                 latin:keySpec="!icon/enter_key|!code/key_enter"
-                latin:keyLabelFlags="preserveCase|autoXScale|followKeyLabelRatio|followFunctionalTextColor|keepBackgroundAspectRatio"
+                latin:keyLabelFlags="preserveCase|autoXScale|followKeyLabelRatio|followFunctionalTextColor"
                 latin:keyActionFlags="noKeyPreview"
                 latin:backgroundType="action"
                 latin:parentStyle="navigateMoreKeysStyle" />

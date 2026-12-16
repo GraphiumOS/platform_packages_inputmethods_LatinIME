@@ -99,7 +99,7 @@
             latin:keyWidth="13%p" />
         <Key
             latin:keySpec="0"
-            latin:keyWidth="23.333%p"
+            latin:keyWidth="27.333%p"
             latin:backgroundType="normal" />
         <Key
             latin:keySpec="="

@@ -51,9 +51,12 @@
     <Row
         latin:keyWidth="10%p"
     >
+        <!-- GraphiumOS: not a "123" key here. The page switches when a key is pressed, so a key
+             that switches pages at this place would type the "*" that sits there on the number
+             page when the finger lifts. "123" is on the last row, over the "!?#" key of the
+             number page. -->
         <Key
-            latin:keyStyle="backFromMoreSymbolKeyStyle"
-            latin:keySpec="123|!code/key_shift"
+            latin:keySpec="&#x00A7;"
             latin:keyWidth="15%p"
             latin:visualInsetsRight="1%p" />
         <include
