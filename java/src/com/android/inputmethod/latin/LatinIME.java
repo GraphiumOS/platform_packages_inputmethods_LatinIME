@@ -55,6 +55,10 @@ import android.view.Window;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.view.inputmethod.CompletionInfo;
+import android.view.inputmethod.InputConnection;
+import android.os.SystemClock;
+import com.android.inputmethod.latin.panel.ClipEditActivity;
+import com.android.inputmethod.latin.panel.GraphiumPanelView;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodSubtype;
 
@@ -89,6 +93,7 @@ import com.android.inputmethod.latin.permissions.PermissionsManager;
 import com.android.inputmethod.latin.personalization.PersonalizationHelper;
 import com.android.inputmethod.latin.settings.Settings;
 import com.android.inputmethod.latin.settings.SettingsActivity;
+import com.android.inputmethod.latin.settings.ThemeSettingsFragment;
 import com.android.inputmethod.latin.settings.SettingsValues;
 import com.android.inputmethod.latin.suggestions.SuggestionStripView;
 import com.android.inputmethod.latin.suggestions.SuggestionStripViewAccessor;
@@ -909,6 +914,78 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             mSuggestionStripView.setListener(this, view);
             mSuggestionStripView.resetPasteActionState();
         }
+        final GraphiumPanelView panel = mKeyboardSwitcher.getPanelView();
+        if (panel != null) {
+            panel.setHost(mPanelHost);
+        }
+    }
+
+    // GraphiumOS: what the menu, clipboard and text editing pages need from the input method.
+    private final GraphiumPanelView.Host mPanelHost = new GraphiumPanelView.Host() {
+        @Override
+        public void closePanel() {
+            mKeyboardSwitcher.hidePanel();
+        }
+
+        @Override
+        public void showEmoji() {
+            mKeyboardSwitcher.hidePanel();
+            onCodeInput(Constants.CODE_EMOJI, Constants.NOT_A_COORDINATE,
+                    Constants.NOT_A_COORDINATE, false /* isKeyRepeat */);
+        }
+
+        @Override
+        public void showSettings() {
+            launchSettings(SettingsActivity.EXTRA_ENTRY_VALUE_LONG_PRESS_COMMA, null);
+        }
+
+        @Override
+        public void showThemeSettings() {
+            launchSettings(SettingsActivity.EXTRA_ENTRY_VALUE_LONG_PRESS_COMMA,
+                    ThemeSettingsFragment.class.getName());
+        }
+
+        @Override
+        public void addClip() {
+            mKeyboardSwitcher.hidePanel();
+            startActivity(new Intent(LatinIME.this, ClipEditActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        }
+
+        @Override
+        public InputConnection getInputConnection() {
+            return getCurrentInputConnection();
+        }
+
+        @Override
+        public void commitText(final String text) {
+            // The same path as typed text: a batch edit, after the word being composed.
+            onTextInput(text);
+        }
+
+        @Override
+        public void sendKey(final int keyCode, final int metaState) {
+            mInputLogic.commitTyped(mSettings.getCurrent(), LastComposedWord.NOT_A_SEPARATOR);
+            final InputConnection ic = getCurrentInputConnection();
+            if (ic == null) return;
+            final long now = SystemClock.uptimeMillis();
+            ic.sendKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0, metaState));
+            ic.sendKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0, metaState));
+        }
+    };
+
+    // Implementation of {@link SuggestionStripView.Listener}.
+    @Override
+    public void onToolbarMenu() {
+        mInputLogic.commitTyped(mSettings.getCurrent(), LastComposedWord.NOT_A_SEPARATOR);
+        mKeyboardSwitcher.showPanel(GraphiumPanelView.Page.MENU);
+    }
+
+    // Implementation of {@link SuggestionStripView.Listener}.
+    @Override
+    public void onToolbarClipboard() {
+        mInputLogic.commitTyped(mSettings.getCurrent(), LastComposedWord.NOT_A_SEPARATOR);
+        mKeyboardSwitcher.showPanel(GraphiumPanelView.Page.CLIPBOARD);
     }
 
     @Override
@@ -1336,6 +1413,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             return;
         }
         final int suggestionsHeight = (!mKeyboardSwitcher.isShowingEmojiPalettes()
+                && !mKeyboardSwitcher.isShowingPanel()
                 && mSuggestionStripView.getVisibility() == View.VISIBLE)
                 ? mSuggestionStripView.getHeight() : 0;
         final int visibleTopY = inputHeight - visibleKeyboardView.getHeight() - suggestionsHeight;
@@ -2021,6 +2099,11 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     }
 
     void launchSettings(final String extraEntryValue) {
+        launchSettings(extraEntryValue, null);
+    }
+
+    /** Opens the settings, at the screen of [fragment] if it is not null. */
+    void launchSettings(final String extraEntryValue, final String fragment) {
         mInputLogic.commitTyped(mSettings.getCurrent(), LastComposedWord.NOT_A_SEPARATOR);
         requestHideSelf(0);
         final MainKeyboardView mainKeyboardView = mKeyboardSwitcher.getMainKeyboardView();
@@ -2034,6 +2117,9 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
                 | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         intent.putExtra(SettingsActivity.EXTRA_SHOW_HOME_AS_UP, false);
         intent.putExtra(SettingsActivity.EXTRA_ENTRY_KEY, extraEntryValue);
+        if (fragment != null) {
+            intent.putExtra(SettingsActivity.EXTRA_SHOW_FRAGMENT, fragment);
+        }
         startActivityOnTheSameDisplay(intent);
     }
 

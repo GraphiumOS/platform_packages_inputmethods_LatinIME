@@ -121,6 +121,11 @@ public class MockKeyboardSwitcher implements KeyboardState.SwitchActions {
     }
 
     @Override
+    public void setNumpadKeyboard() {
+        mLayout = MockConstants.SYMBOLS_UNSHIFTED;
+    }
+
+    @Override
     public void setEmojiKeyboard() {
         // Just ignore.
     }

@@ -584,4 +584,7 @@ Tip: You can download and remove dictionaries by going to &lt;b>Languages&#160;&
     <string name="user_dict_fast_scroll_alphabet">\u0020ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
 
     <string name="keyboard_theme_follow_system">Follow system settings</string>
+    <!-- GraphiumOS: toolbar of the keyboard -->
+    <string name="graphium_menu">Menu</string>
+    <string name="graphium_clipboard">Clipboard</string>
 </resources>

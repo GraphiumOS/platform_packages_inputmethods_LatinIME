@@ -17,8 +17,9 @@
 */
 -->
 <!--
-  The page of "!?#": every symbol on one page (the former two symbol pages), with "123" back to
-  the number pad.
+  The second symbols page ("=\<"), laid out like Gboard. "?123" goes back to the first page, at
+  the place of "=\<": the page changes when the key is pressed, so a key of the same kind has to
+  be under the finger when it lifts.
 -->
 <merge
     xmlns:latin="http://schemas.android.com/apk/res/com.android.inputmethod.latin"
@@ -30,37 +31,93 @@
     <Row
         latin:keyWidth="10%p"
     >
-        <include
-            latin:keyboardLayout="@xml/rowkeys_symbols2"
-            latin:keyXPos="5%p" />
-    </Row>
-    <Row
-        latin:keyWidth="10%p"
-    >
-        <include
-            latin:keyboardLayout="@xml/rowkeys_symbols_shift1" />
-    </Row>
-    <Row
-        latin:keyWidth="7.142%p"
-    >
-        <include
-            latin:keyboardLayout="@xml/rowkeys_symbols_shift2" />
-        <include
-            latin:keyboardLayout="@xml/rowkeys_symbols_shift3" />
-    </Row>
-    <Row
-        latin:keyWidth="10%p"
-    >
-        <!-- GraphiumOS: not a "123" key here. The page switches when a key is pressed, so a key
-             that switches pages at this place would type the "*" that sits there on the number
-             page when the finger lifts. "123" is on the last row, over the "!?#" key of the
-             number page. -->
+        <Key
+            latin:keySpec="~" />
+        <Key
+            latin:keySpec="`" />
+        <Key
+            latin:keySpec="|" />
+        <!-- U+2022: "•" BULLET -->
+        <Key
+            latin:keySpec="&#x2022;"
+            latin:moreKeys="!text/morekeys_bullet" />
+        <!-- U+221A: "√" SQUARE ROOT -->
+        <Key
+            latin:keySpec="&#x221A;" />
+        <!-- U+03C0: "π" GREEK SMALL LETTER PI
+             U+03A0: "Π" GREEK CAPITAL LETTER PI -->
+        <Key
+            latin:keySpec="&#x03C0;"
+            latin:moreKeys="&#x03A0;" />
+        <!-- U+00F7: "÷" DIVISION SIGN -->
+        <Key
+            latin:keySpec="&#x00F7;" />
+        <!-- U+00D7: "×" MULTIPLICATION SIGN -->
+        <Key
+            latin:keySpec="&#x00D7;" />
+        <!-- U+00A7: "§" SECTION SIGN
+             U+00B6: "¶" PILCROW SIGN -->
         <Key
             latin:keySpec="&#x00A7;"
+            latin:moreKeys="&#x00B6;" />
+        <!-- U+2206: "∆" INCREMENT -->
+        <Key
+            latin:keySpec="&#x2206;" />
+    </Row>
+    <Row
+        latin:keyWidth="10%p"
+    >
+        <!-- U+20AC: "€" EURO SIGN
+             U+00A5: "¥" YEN SIGN
+             U+00A2: "¢" CENT SIGN
+             U+00A3: "£" POUND SIGN -->
+        <Key
+            latin:keySpec="&#x20AC;"
+            latin:moreKeys="&#x00A3;" />
+        <Key
+            latin:keySpec="&#x00A5;" />
+        <Key
+            latin:keySpec="$" />
+        <Key
+            latin:keySpec="&#x00A2;" />
+        <Key
+            latin:keySpec="^"
+            latin:moreKeys="&#x2191;,&#x2193;,&#x2190;,&#x2192;" />
+        <Key
+            latin:keySpec="&#x00B0;"
+            latin:moreKeys="&#x2032;,&#x2033;" />
+        <Key
+            latin:keySpec="="
+            latin:moreKeys="&#x2260;,&#x2248;,&#x221E;" />
+        <include
+            latin:keyboardLayout="@xml/keys_curly_brackets" />
+        <Key
+            latin:keySpec="\\" />
+    </Row>
+    <Row
+        latin:keyWidth="10%p"
+    >
+        <Key
+            latin:keyStyle="backFromMoreSymbolKeyStyle"
             latin:keyWidth="15%p"
             latin:visualInsetsRight="1%p" />
+        <Key
+            latin:keySpec="!text/keyspec_symbols_percent"
+            latin:moreKeys="!text/morekeys_symbols_percent" />
+        <!-- U+00A9: "©" COPYRIGHT SIGN -->
+        <Key
+            latin:keySpec="&#x00A9;" />
+        <!-- U+00AE: "®" REGISTERED SIGN -->
+        <Key
+            latin:keySpec="&#x00AE;" />
+        <!-- U+2122: "™" TRADE MARK SIGN -->
+        <Key
+            latin:keySpec="&#x2122;" />
+        <!-- U+2713: "✓" CHECK MARK -->
+        <Key
+            latin:keySpec="&#x2713;" />
         <include
-            latin:keyboardLayout="@xml/rowkeys_symbols3" />
+            latin:keyboardLayout="@xml/keys_square_brackets" />
         <Key
             latin:keyStyle="deleteKeyStyle"
             latin:keyWidth="fillRight"
@@ -74,26 +131,14 @@
             latin:keyStyle="toAlphaKeyStyle"
             latin:keyWidth="15%p" />
         <Key
-            latin:keySpec="!text/keyspec_comma"
-            latin:keyWidth="9%p" />
-        <!-- GraphiumOS: at the same place and width as the "!?#" key of the number page
-             (rows_symbols.xml). The page switches as soon as that key is pressed, so another key
-             here would be typed when the finger lifts. -->
+            latin:keySpec="&lt;" />
         <Key
-            latin:keyStyle="backFromMoreSymbolKeyStyle"
-            latin:keySpec="123|!code/key_shift"
-            latin:keyWidth="13%p" />
-        <Key
-            latin:keySpec="_" />
+            latin:keyStyle="toNumpadKeyStyle" />
         <Key
             latin:keyStyle="spaceKeyStyle"
-            latin:keyWidth="18%p" />
+            latin:keyWidth="40%p" />
         <Key
-            latin:keySpec="/" />
-        <!-- U+2026: "…" HORIZONTAL ELLIPSIS -->
-        <Key
-            latin:keySpec="."
-            latin:moreKeys="&#x2026;" />
+            latin:keySpec="&gt;" />
         <Key
             latin:keyStyle="enterKeyStyle"
             latin:keyWidth="fillRight" />

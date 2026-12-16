@@ -252,6 +252,8 @@ public final class Constants {
     public static final int CODE_ALPHA_FROM_EMOJI = -14;
     // Code value representing the code is not specified.
     public static final int CODE_UNSPECIFIED = -15;
+    // GraphiumOS: "1234", the key that opens the number pad page of the symbols.
+    public static final int CODE_NUMPAD = -16;
 
     public static boolean isLetterCode(final int code) {
         return code >= CODE_SPACE;
@@ -273,6 +275,7 @@ public final class Constants {
         case CODE_EMOJI: return "emoji";
         case CODE_SHIFT_ENTER: return "shiftEnter";
         case CODE_ALPHA_FROM_EMOJI: return "alpha";
+        case CODE_NUMPAD: return "numpad";
         case CODE_UNSPECIFIED: return "unspec";
         case CODE_TAB: return "tab";
         case CODE_ENTER: return "enter";

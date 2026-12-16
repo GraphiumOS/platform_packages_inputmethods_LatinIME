@@ -134,6 +134,12 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".panel.ClipEditActivity"
+             android:theme="@android:style/Theme.DeviceDefault.Dialog.Alert"
+             android:excludeFromRecents="true"
+             android:taskAffinity=""
+             android:exported="false"/>
+
         <activity android:name=".spellcheck.SpellCheckerSettingsActivity"
              android:theme="@style/platformSettingsTheme"
              android:label="@string/android_spell_checker_settings"

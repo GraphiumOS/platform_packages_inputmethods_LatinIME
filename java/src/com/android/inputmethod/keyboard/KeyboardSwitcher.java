@@ -30,6 +30,7 @@ import com.android.inputmethod.compat.InputMethodServiceCompatUtils;
 import com.android.inputmethod.event.Event;
 import com.android.inputmethod.keyboard.KeyboardLayoutSet.KeyboardLayoutSetException;
 import com.android.inputmethod.keyboard.emoji.EmojiPalettesView;
+import com.android.inputmethod.latin.panel.GraphiumPanelView;
 import com.android.inputmethod.keyboard.internal.KeyboardState;
 import com.android.inputmethod.keyboard.internal.KeyboardTextsSet;
 import com.android.inputmethod.latin.InputView;
@@ -55,6 +56,8 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
     private View mMainKeyboardFrame;
     private MainKeyboardView mKeyboardView;
     private EmojiPalettesView mEmojiPalettesView;
+    // GraphiumOS: the menu, the clipboard and the text editing keys, instead of the keyboard.
+    private GraphiumPanelView mPanelView;
     private LatinIME mLatinIME;
     private RichInputMethodManager mRichImm;
     private boolean mIsHardwareAcceleratedDrawingEnabled;
@@ -140,6 +143,7 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
     }
 
     public void onHideWindow() {
+        hidePanel();
         if (mKeyboardView != null) {
             mKeyboardView.onHideWindow();
         }
@@ -264,6 +268,15 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
 
     // Implements {@link KeyboardState.SwitchActions}.
     @Override
+    public void setNumpadKeyboard() {
+        if (DEBUG_ACTION) {
+            Log.d(TAG, "setNumpadKeyboard");
+        }
+        setKeyboard(KeyboardId.ELEMENT_NUMPAD, KeyboardSwitchState.OTHER);
+    }
+
+    // Implements {@link KeyboardState.SwitchActions}.
+    @Override
     public void setSymbolsShiftedKeyboard() {
         if (DEBUG_ACTION) {
             Log.d(TAG, "setSymbolsShiftedKeyboard");
@@ -289,6 +302,34 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
         mMainKeyboardFrame.setVisibility(visibility);
         mEmojiPalettesView.setVisibility(View.GONE);
         mEmojiPalettesView.stopEmojiPalettes();
+        if (mPanelView != null) mPanelView.hide();
+    }
+
+    /** Shows a page of the panel instead of the keyboard. */
+    public void showPanel(final GraphiumPanelView.Page page) {
+        if (mPanelView == null || mKeyboardView == null) return;
+        final int height = mMainKeyboardFrame.getHeight();
+        mKeyboardView.cancelAllOngoingEvents();
+        mMainKeyboardFrame.setVisibility(View.GONE);
+        mKeyboardView.setVisibility(View.GONE);
+        mEmojiPalettesView.setVisibility(View.GONE);
+        mPanelView.show(page, height);
+    }
+
+    /** Back from the panel to the keyboard. */
+    public void hidePanel() {
+        if (mPanelView == null || mPanelView.getVisibility() != View.VISIBLE) return;
+        mPanelView.hide();
+        mMainKeyboardFrame.setVisibility(View.VISIBLE);
+        mKeyboardView.setVisibility(View.VISIBLE);
+    }
+
+    public boolean isShowingPanel() {
+        return mPanelView != null && mPanelView.isShown();
+    }
+
+    public GraphiumPanelView getPanelView() {
+        return mPanelView;
     }
 
     // Implements {@link KeyboardState.SwitchActions}.
@@ -438,6 +479,9 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
     }
 
     public View getVisibleKeyboardView() {
+        if (isShowingPanel()) {
+            return mPanelView;
+        }
         if (isShowingEmojiPalettes()) {
             return mEmojiPalettesView;
         }
@@ -456,6 +500,9 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
         if (mEmojiPalettesView != null) {
             mEmojiPalettesView.stopEmojiPalettes();
         }
+        if (mPanelView != null) {
+            mPanelView.hide();
+        }
     }
 
     public View onCreateInputView(@NonNull Context displayContext,
@@ -471,6 +518,7 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
         mMainKeyboardFrame = mCurrentInputView.findViewById(R.id.main_keyboard_frame);
         mEmojiPalettesView = (EmojiPalettesView)mCurrentInputView.findViewById(
                 R.id.emoji_palettes_view);
+        mPanelView = (GraphiumPanelView)mCurrentInputView.findViewById(R.id.graphium_panel_view);
 
         mKeyboardView = (MainKeyboardView) mCurrentInputView.findViewById(R.id.keyboard_view);
         mKeyboardView.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled);

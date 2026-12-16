@@ -154,6 +154,11 @@
         latin:styleName="toMoreSymbolKeyStyle"
         latin:keySpec="!text/keylabel_to_more_symbol|!code/key_shift"
         latin:parentStyle="baseForLayoutSwitchKeyStyle" />
+    <!-- GraphiumOS: "1234", the number pad page of the symbols. -->
+    <key-style
+        latin:styleName="toNumpadKeyStyle"
+        latin:keySpec="1234|!code/key_numpad"
+        latin:parentStyle="baseForLayoutSwitchKeyStyle" />
     <key-style
         latin:styleName="backFromMoreSymbolKeyStyle"
         latin:keySpec="!text/keylabel_to_symbol|!code/key_shift"

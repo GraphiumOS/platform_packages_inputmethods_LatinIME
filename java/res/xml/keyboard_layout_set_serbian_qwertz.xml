@@ -31,6 +31,9 @@
         latin:elementKeyboard="@xml/kbd_symbols_shift"
         latin:elementName="symbolsShifted" />
     <Element
+        latin:elementKeyboard="@xml/kbd_numpad"
+        latin:elementName="numpad" />
+    <Element
         latin:elementKeyboard="@xml/kbd_phone"
         latin:elementName="phone" />
     <Element

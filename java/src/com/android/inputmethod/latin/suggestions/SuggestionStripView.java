@@ -65,6 +65,10 @@ public final class SuggestionStripView extends RelativeLayout implements
         public boolean onPaste();
         public boolean isTextFieldEmpty();
         public void onPasteActionAvailabilityChanged();
+        /** The menu key of the toolbar was pressed. */
+        public void onToolbarMenu();
+        /** The clipboard key of the toolbar was pressed. */
+        public void onToolbarClipboard();
     }
 
     static final boolean DBG = DebugFlags.DEBUG_ENABLED;
@@ -72,6 +76,10 @@ public final class SuggestionStripView extends RelativeLayout implements
 
     private final ViewGroup mSuggestionsStrip;
     private final ImageButton mVoiceKey;
+    // GraphiumOS: the toolbar, while there are no suggestions.
+    private final View mToolbar;
+    private final ImageButton mMenuKey;
+    private final ImageButton mClipboardKey;
     private final View mImportantNoticeStrip;
     MainKeyboardView mMainKeyboardView;
 
@@ -108,6 +116,9 @@ public final class SuggestionStripView extends RelativeLayout implements
         mSuggestionsStrip = (ViewGroup)findViewById(R.id.suggestions_strip);
         mVoiceKey = (ImageButton)findViewById(R.id.suggestions_strip_voice_key);
         mImportantNoticeStrip = findViewById(R.id.important_notice_strip);
+        mToolbar = findViewById(R.id.suggestions_strip_toolbar);
+        mMenuKey = (ImageButton)findViewById(R.id.suggestions_strip_menu_key);
+        mClipboardKey = (ImageButton)findViewById(R.id.suggestions_strip_clipboard_key);
 
         for (int pos = 0; pos < SuggestedWords.MAX_SUGGESTIONS; pos++) {
             final TextView word = new TextView(context, null, R.attr.suggestionWordStyle);
@@ -156,6 +167,19 @@ public final class SuggestionStripView extends RelativeLayout implements
         keyboardAttr.recycle();
         mVoiceKey.setImageDrawable(iconVoice);
         mVoiceKey.setOnClickListener(this);
+        mMenuKey.setOnClickListener(this);
+        mClipboardKey.setOnClickListener(this);
+        mMenuKey.setColorFilter(mLayoutHelper.getToolbarIconColor());
+        mClipboardKey.setColorFilter(mLayoutHelper.getToolbarIconColor());
+    }
+
+    /** The toolbar is shown while there are no suggestions and no paste button. */
+    private void updateToolbar() {
+        final View pasteActions = findViewById(R.id.paste_actions);
+        final View pasteKey = findViewById(R.id.suggestions_strip_paste_key);
+        final boolean pasteShown = (pasteActions != null && pasteActions.getVisibility() == VISIBLE)
+                || (pasteKey != null && pasteKey.getVisibility() == VISIBLE);
+        mToolbar.setVisibility(mSuggestedWords.isEmpty() && !pasteShown ? VISIBLE : GONE);
     }
 
     /**
@@ -197,6 +221,7 @@ public final class SuggestionStripView extends RelativeLayout implements
         mStartIndexOfMoreSuggestions = mLayoutHelper.layoutAndReturnStartIndexOfMoreSuggestions(
                 getContext(), mSuggestedWords, mSuggestionsStrip, this);
         mPasteController.onSuggestionsShown();
+        updateToolbar();
     }
 
     public static boolean canSuggestionsTakePriority(
@@ -474,6 +499,14 @@ public final class SuggestionStripView extends RelativeLayout implements
                 Constants.CODE_UNSPECIFIED, this);
         if (view == mImportantNoticeStrip) {
             mListener.showImportantNoticeContents();
+            return;
+        }
+        if (view == mMenuKey) {
+            mListener.onToolbarMenu();
+            return;
+        }
+        if (view == mClipboardKey) {
+            mListener.onToolbarClipboard();
             return;
         }
         if (view == mVoiceKey) {

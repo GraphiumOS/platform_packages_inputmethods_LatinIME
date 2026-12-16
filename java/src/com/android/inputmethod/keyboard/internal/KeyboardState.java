@@ -52,6 +52,7 @@ public final class KeyboardState {
         public void setEmojiKeyboard();
         public void setSymbolsKeyboard();
         public void setSymbolsShiftedKeyboard();
+        public void setNumpadKeyboard();
 
         /**
          * Request to call back {@link KeyboardState#onUpdateShiftState(int, int)}.
@@ -87,6 +88,8 @@ public final class KeyboardState {
     private boolean mIsEmojiMode;
     private AlphabetShiftState mAlphabetShiftState = new AlphabetShiftState();
     private boolean mIsSymbolShifted;
+    // GraphiumOS: on the number pad page of the symbols (mIsSymbolShifted is false there).
+    private boolean mIsNumpad;
     private boolean mPrevMainKeyboardWasShiftLocked;
     private boolean mPrevSymbolsKeyboardWasShifted;
     private int mRecapitalizeMode;
@@ -290,7 +293,8 @@ public final class KeyboardState {
     }
 
     private void toggleShiftInSymbols() {
-        if (mIsSymbolShifted) {
+        // From the number pad, "!?#" goes to the first symbols page.
+        if (mIsNumpad || mIsSymbolShifted) {
             setSymbolsKeyboard();
         } else {
             setSymbolsShiftedKeyboard();
@@ -305,6 +309,7 @@ public final class KeyboardState {
         mSwitchActions.setAlphabetKeyboard();
         mIsAlphabetMode = true;
         mIsEmojiMode = false;
+        mIsNumpad = false;
         mIsSymbolShifted = false;
         mRecapitalizeMode = RecapitalizeStatus.NOT_A_RECAPITALIZE_MODE;
         mSwitchState = SWITCH_STATE_ALPHA;
@@ -317,6 +322,21 @@ public final class KeyboardState {
         }
         mSwitchActions.setSymbolsKeyboard();
         mIsAlphabetMode = false;
+        mIsNumpad = false;
+        mIsSymbolShifted = false;
+        mRecapitalizeMode = RecapitalizeStatus.NOT_A_RECAPITALIZE_MODE;
+        // Reset alphabet shift state.
+        mAlphabetShiftState.setShiftLocked(false);
+        mSwitchState = SWITCH_STATE_SYMBOL_BEGIN;
+    }
+
+    private void setNumpadKeyboard() {
+        if (DEBUG_INTERNAL_ACTION) {
+            Log.d(TAG, "setNumpadKeyboard");
+        }
+        mSwitchActions.setNumpadKeyboard();
+        mIsAlphabetMode = false;
+        mIsNumpad = true;
         mIsSymbolShifted = false;
         mRecapitalizeMode = RecapitalizeStatus.NOT_A_RECAPITALIZE_MODE;
         // Reset alphabet shift state.
@@ -330,6 +350,7 @@ public final class KeyboardState {
         }
         mSwitchActions.setSymbolsShiftedKeyboard();
         mIsAlphabetMode = false;
+        mIsNumpad = false;
         mIsSymbolShifted = true;
         mRecapitalizeMode = RecapitalizeStatus.NOT_A_RECAPITALIZE_MODE;
         // Reset alphabet shift state.
@@ -342,6 +363,7 @@ public final class KeyboardState {
             Log.d(TAG, "setEmojiKeyboard");
         }
         mIsAlphabetMode = false;
+        mIsNumpad = false;
         mIsEmojiMode = true;
         mRecapitalizeMode = RecapitalizeStatus.NOT_A_RECAPITALIZE_MODE;
         // Remember caps lock mode and reset alphabet shift state.
@@ -368,6 +390,12 @@ public final class KeyboardState {
             // Nothing to do here. See {@link #onReleaseKey(int,boolean)}.
         } else if (code == Constants.CODE_SWITCH_ALPHA_SYMBOL) {
             onPressSymbol(autoCapsFlags, recapitalizeMode);
+        } else if (code == Constants.CODE_NUMPAD) {
+            // Like shift in the symbols: the page changes when the key is pressed, and goes back
+            // if the finger slides to another key.
+            setNumpadKeyboard();
+            mSwitchState = SWITCH_STATE_MOMENTARY_SYMBOL_AND_MORE;
+            mShiftKeyState.onPress();
         } else {
             mShiftKeyState.onOtherKeyPressed();
             mSymbolKeyState.onOtherKeyPressed();
@@ -403,6 +431,8 @@ public final class KeyboardState {
             setShiftLocked(!mAlphabetShiftState.isShiftLocked());
         } else if (code == Constants.CODE_SWITCH_ALPHA_SYMBOL) {
             onReleaseSymbol(withSliding, autoCapsFlags, recapitalizeMode);
+        } else if (code == Constants.CODE_NUMPAD) {
+            onReleaseShift(withSliding, autoCapsFlags, recapitalizeMode);
         }
     }
 
@@ -637,7 +667,7 @@ public final class KeyboardState {
             }
             break;
         case SWITCH_STATE_MOMENTARY_SYMBOL_AND_MORE:
-            if (code == Constants.CODE_SHIFT) {
+            if (code == Constants.CODE_SHIFT || code == Constants.CODE_NUMPAD) {
                 // Detected only the shift key has been pressed on symbol layout, and then
                 // released.
                 mSwitchState = SWITCH_STATE_SYMBOL_BEGIN;

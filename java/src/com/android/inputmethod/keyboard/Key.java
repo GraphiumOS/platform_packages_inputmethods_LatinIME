@@ -607,7 +607,8 @@ public class Key implements Comparable<Key> {
     }
 
     public final boolean isModifier() {
-        return mCode == CODE_SHIFT || mCode == CODE_SWITCH_ALPHA_SYMBOL;
+        return mCode == CODE_SHIFT || mCode == CODE_SWITCH_ALPHA_SYMBOL
+                || mCode == com.android.inputmethod.latin.common.Constants.CODE_NUMPAD;
     }
 
     public final boolean isRepeatable() {

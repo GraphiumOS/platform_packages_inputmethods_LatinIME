@@ -87,6 +87,11 @@ final class SuggestionStripLayoutHelper {
     private final int mColorTypedWord;
     private final int mColorAutoCorrect;
     private final int mColorSuggested;
+
+    /** The color of the icons of the toolbar. */
+    int getToolbarIconColor() {
+        return mColorSuggested != 0 ? mColorSuggested : mColorTypedWord;
+    }
     private final float mAlphaObsoleted;
     private final float mCenterSuggestionWeight;
     private final int mCenterPositionInStrip;

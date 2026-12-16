@@ -708,6 +708,10 @@ public final class InputLogic {
                 // Note: Calling back to the keyboard on the symbol Shift key is handled in
                 // {@link #onPressKey(int,int,boolean)} and {@link #onReleaseKey(int,boolean)}.
                 break;
+            case Constants.CODE_NUMPAD:
+                // Note: The page is switched when the key is pressed, see
+                // {@link KeyboardState#onPressKey(int,boolean,int,int)}.
+                break;
             case Constants.CODE_SWITCH_ALPHA_SYMBOL:
                 // Note: Calling back to the keyboard on symbol key is handled in
                 // {@link #onPressKey(int,int,boolean)} and {@link #onReleaseKey(int,boolean)}.
