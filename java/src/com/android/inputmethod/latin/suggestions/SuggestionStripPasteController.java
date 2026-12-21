@@ -43,6 +43,7 @@ final class SuggestionStripPasteController
         }
     };
 
+    private Runnable mPresentationObserver;
     private final Runnable mAlignPasteActions = new Runnable() {
         @Override
         public void run() {
@@ -75,6 +76,12 @@ final class SuggestionStripPasteController
         mPasteModeKey.setOnClickListener(clickListener);
         mPasteButton.setOnClickListener(clickListener);
         showSuggestionsStrip();
+    }
+
+    /** Runs whenever the paste button or row may have appeared or gone. */
+    void setPresentationObserver(final Runnable observer) {
+        mPresentationObserver = observer;
+        observer.run();
     }
 
     void setListener(final Listener listener) {
@@ -184,6 +191,13 @@ final class SuggestionStripPasteController
     }
 
     private void updatePresentation() {
+        applyPresentation();
+        if (mPresentationObserver != null) {
+            mPresentationObserver.run();
+        }
+    }
+
+    private void applyPresentation() {
         // Clipboard actions must not replace the contact permission notice.
         if (mImportantNoticeStrip.getVisibility() == View.VISIBLE) {
             mPasteModeKey.setVisibility(View.INVISIBLE);

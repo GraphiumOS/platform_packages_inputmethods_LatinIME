@@ -134,6 +134,10 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".theme.KeyboardThemeActivity"
+             android:theme="@android:style/Theme.DeviceDefault"
+             android:exported="false"/>
+
         <activity android:name=".panel.ClipEditActivity"
              android:theme="@android:style/Theme.DeviceDefault.Dialog.Alert"
              android:excludeFromRecents="true"

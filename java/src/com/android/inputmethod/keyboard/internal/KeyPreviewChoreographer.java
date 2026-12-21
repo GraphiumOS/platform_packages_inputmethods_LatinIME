@@ -16,6 +16,10 @@
 
 package com.android.inputmethod.keyboard.internal;
 
+import android.graphics.drawable.Drawable;
+import com.android.inputmethod.latin.theme.CustomTheme;
+import com.android.inputmethod.latin.theme.ThemeDrawables;
+import android.graphics.PorterDuff;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.content.Context;
@@ -60,6 +64,12 @@ public final class KeyPreviewChoreographer {
         final Context context = placerView.getContext();
         keyPreviewView = new KeyPreviewView(context, null /* attrs */);
         keyPreviewView.setBackgroundResource(mParams.mPreviewBackgroundResId);
+        // GraphiumOS: the stock balloon is a picture with its own colors.
+        final CustomTheme theme = CustomTheme.current();
+        if (theme.themesPopups()) {
+            keyPreviewView.setBackground(ThemeDrawables.keyPreview(
+                    context, theme, keyPreviewView.getBackground()));
+        }
         placerView.addView(keyPreviewView, ViewLayoutUtils.newLayoutParam(placerView, 0, 0));
         return keyPreviewView;
     }
@@ -130,6 +140,12 @@ public final class KeyPreviewChoreographer {
         }
         final boolean hasMoreKeys = (key.getMoreKeys() != null);
         keyPreviewView.setPreviewBackground(hasMoreKeys, keyPreviewPosition);
+        final CustomTheme theme = CustomTheme.current();
+        final Drawable icon = keyPreviewView.getCompoundDrawables()[3];
+        if (theme.themesPopups() && icon != null) {
+            icon.mutate().setColorFilter(
+                    theme.color(CustomTheme.Role.TEXT), PorterDuff.Mode.SRC_IN);
+        }
         // The key preview is placed vertically above the top edge of the parent key with an
         // arbitrary offset.
         final int previewY = key.getY() - previewHeight + mParams.mPreviewOffset

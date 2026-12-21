@@ -16,6 +16,7 @@
 
 package com.android.inputmethod.latin.suggestions;
 
+import com.android.inputmethod.latin.theme.CustomTheme;
 import android.content.Context;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
@@ -77,7 +78,6 @@ public final class SuggestionStripView extends RelativeLayout implements
     private final ViewGroup mSuggestionsStrip;
     private final ImageButton mVoiceKey;
     // GraphiumOS: the toolbar, while there are no suggestions.
-    private final View mToolbar;
     private final ImageButton mMenuKey;
     private final ImageButton mClipboardKey;
     private final View mImportantNoticeStrip;
@@ -116,7 +116,6 @@ public final class SuggestionStripView extends RelativeLayout implements
         mSuggestionsStrip = (ViewGroup)findViewById(R.id.suggestions_strip);
         mVoiceKey = (ImageButton)findViewById(R.id.suggestions_strip_voice_key);
         mImportantNoticeStrip = findViewById(R.id.important_notice_strip);
-        mToolbar = findViewById(R.id.suggestions_strip_toolbar);
         mMenuKey = (ImageButton)findViewById(R.id.suggestions_strip_menu_key);
         mClipboardKey = (ImageButton)findViewById(R.id.suggestions_strip_clipboard_key);
 
@@ -171,15 +170,53 @@ public final class SuggestionStripView extends RelativeLayout implements
         mClipboardKey.setOnClickListener(this);
         mMenuKey.setColorFilter(mLayoutHelper.getToolbarIconColor());
         mClipboardKey.setColorFilter(mLayoutHelper.getToolbarIconColor());
+        final CustomTheme theme = CustomTheme.get(context);
+        if (theme.isActive()) {
+            final int color = theme.color(CustomTheme.Role.SUGGESTION);
+            setBackgroundColor(Color.TRANSPARENT);
+            mVoiceKey.setColorFilter(color);
+            ((ImageButton)findViewById(R.id.suggestions_strip_paste_key)).setColorFilter(color);
+            ((TextView)findViewById(R.id.important_notice_title)).setTextColor(color);
+        }
+        mPasteController.setPresentationObserver(new Runnable() {
+            @Override
+            public void run() {
+                updateToolbar();
+            }
+        });
     }
 
-    /** The toolbar is shown while there are no suggestions and no paste button. */
+    /**
+     * The menu key is always shown. The clipboard key is shown while there are no suggestions,
+     * paste button or notice, and the words make room for the paste button next to the menu.
+     */
     private void updateToolbar() {
-        final View pasteActions = findViewById(R.id.paste_actions);
-        final View pasteKey = findViewById(R.id.suggestions_strip_paste_key);
-        final boolean pasteShown = (pasteActions != null && pasteActions.getVisibility() == VISIBLE)
-                || (pasteKey != null && pasteKey.getVisibility() == VISIBLE);
-        mToolbar.setVisibility(mSuggestedWords.isEmpty() && !pasteShown ? VISIBLE : GONE);
+        final boolean pasteActionsShown =
+                findViewById(R.id.paste_actions).getVisibility() == VISIBLE;
+        final boolean pasteKeyShown =
+                findViewById(R.id.suggestions_strip_paste_key).getVisibility() == VISIBLE;
+        final boolean noticeShown = mImportantNoticeStrip.getVisibility() == VISIBLE;
+        mClipboardKey.setVisibility(mSuggestedWords.isEmpty() && !pasteActionsShown
+                && !pasteKeyShown && !noticeShown ? VISIBLE : GONE);
+        final int keyWidth = getResources().getDimensionPixelSize(
+                R.dimen.config_suggestions_strip_edge_key_width);
+        final int start = pasteKeyShown ? 2 * keyWidth : keyWidth;
+        setStartMargin(mSuggestionsStrip, start);
+        setStartMargin(findViewById(R.id.paste_actions), start);
+    }
+
+    private static void setStartMargin(final View view, final int margin) {
+        final MarginLayoutParams params = (MarginLayoutParams) view.getLayoutParams();
+        if (params.getMarginStart() == margin) return;
+        params.setMarginStart(margin);
+        view.setLayoutParams(params);
+    }
+
+    /** For fields without suggestions: drops any words and leaves the toolbar. */
+    public void showToolbarOnly() {
+        clear();
+        mSuggestedWords = SuggestedWords.getEmptyInstance();
+        updateToolbar();
     }
 
     /**
@@ -278,6 +315,7 @@ public final class SuggestionStripView extends RelativeLayout implements
         }
         mLayoutHelper.layoutImportantNotice(mImportantNoticeStrip, importantNoticeTitle);
         mPasteController.showImportantNoticeStrip();
+        updateToolbar();
         mImportantNoticeStrip.setOnClickListener(this);
         return true;
     }

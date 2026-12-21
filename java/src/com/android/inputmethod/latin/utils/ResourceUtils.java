@@ -16,6 +16,7 @@
 
 package com.android.inputmethod.latin.utils;
 
+import com.android.inputmethod.latin.theme.CustomTheme;
 import android.content.Context;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
@@ -214,6 +215,12 @@ public final class ResourceUtils {
     }
 
     public static int getDefaultKeyboardHeight(final Resources res) {
+        // GraphiumOS: scaled here, so that the emoji pages follow the keyboard height too.
+        return getStockKeyboardHeight(res)
+                * CustomTheme.current().get(CustomTheme.Level.HEIGHT) / 100;
+    }
+
+    private static int getStockKeyboardHeight(final Resources res) {
         final DisplayMetrics dm = res.getDisplayMetrics();
         final String keyboardHeightInDp = getDeviceOverrideValue(
                 res, R.array.keyboard_heights, null /* defaultValue */);

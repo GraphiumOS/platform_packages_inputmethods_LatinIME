@@ -16,11 +16,14 @@
 
 package com.android.inputmethod.latin.settings;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.preference.Preference;
 
 import com.android.inputmethod.latin.R;
 import com.android.inputmethod.latin.common.Constants;
 import com.android.inputmethod.latin.define.ProductionFlags;
+import com.android.inputmethod.latin.theme.KeyboardThemeActivity;
 
 /**
  * "Appearance" settings sub screen.
@@ -33,6 +36,12 @@ public final class AppearanceSettingsFragment extends SubScreenFragment {
         if (!ProductionFlags.IS_SPLIT_KEYBOARD_SUPPORTED ||
                 Constants.isPhone(Settings.readScreenMetrics(getResources()))) {
             removePreference(Settings.PREF_ENABLE_SPLIT_KEYBOARD);
+        }
+        // GraphiumOS: every theme setting is on one page.
+        final Preference themePref = findPreference(Settings.SCREEN_THEME);
+        if (themePref != null) {
+            themePref.setFragment(null);
+            themePref.setIntent(new Intent(getActivity(), KeyboardThemeActivity.class));
         }
     }
 

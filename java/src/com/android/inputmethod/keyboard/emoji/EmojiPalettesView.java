@@ -16,6 +16,8 @@
 
 package com.android.inputmethod.keyboard.emoji;
 
+import com.android.inputmethod.latin.theme.CustomTheme;
+import com.android.inputmethod.latin.theme.ThemeDrawables;
 import static com.android.inputmethod.latin.common.Constants.NOT_A_COORDINATE;
 
 import android.content.Context;
@@ -155,6 +157,10 @@ public final class EmojiPalettesView extends LinearLayout implements OnTabChange
         //       category page indicator background as a workaround.
         iconView.setBackgroundColor(mCategoryPageIndicatorBackground);
         iconView.setImageResource(mEmojiCategory.getCategoryTabIcon(categoryId));
+        final CustomTheme theme = CustomTheme.get(getContext());
+        if (theme.isActive()) {
+            iconView.setColorFilter(theme.color(CustomTheme.Role.SUGGESTION));
+        }
         iconView.setContentDescription(mEmojiCategory.getAccessibilityDescription(categoryId));
         tspec.setIndicator(iconView);
         host.addTab(tspec);
@@ -229,6 +235,18 @@ public final class EmojiPalettesView extends LinearLayout implements OnTabChange
         mSpacebar.setOnClickListener(this);
         mEmojiLayoutParams.setKeyProperties(mSpacebar);
         mSpacebarIcon = findViewById(R.id.emoji_keyboard_space_icon);
+
+        final CustomTheme theme = CustomTheme.get(getContext());
+        if (theme.isActive()) {
+            // The header is the parent of the delete key; let the theme background show.
+            ((View) mDeleteKey.getParent()).setBackgroundColor(Color.TRANSPARENT);
+            mDeleteKey.setBackground(ThemeDrawables.functionalKey(getContext(), theme));
+            mAlphabetKeyLeft.setBackground(ThemeDrawables.functionalKey(getContext(), theme));
+            mAlphabetKeyRight.setBackground(ThemeDrawables.functionalKey(getContext(), theme));
+            mSpacebar.setBackground(ThemeDrawables.key(getContext(), theme,
+                    CustomTheme.Role.SPACEBAR));
+            mDeleteKey.setColorFilter(theme.color(CustomTheme.Role.FUNCTIONAL_TEXT));
+        }
     }
 
     @Override
@@ -385,6 +403,8 @@ public final class EmojiPalettesView extends LinearLayout implements OnTabChange
         }
         final KeyDrawParams params = new KeyDrawParams();
         params.updateParams(mEmojiLayoutParams.getActionBarHeight(), keyVisualAttr);
+        final CustomTheme theme = CustomTheme.get(getContext());
+        if (theme.isActive()) theme.applyColors(params);
         setupAlphabetKey(mAlphabetKeyLeft, switchToAlphaLabel, params);
         setupAlphabetKey(mAlphabetKeyRight, switchToAlphaLabel, params);
         mEmojiPager.setAdapter(mEmojiPalettesAdapter);

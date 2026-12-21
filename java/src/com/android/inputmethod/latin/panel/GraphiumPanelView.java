@@ -4,11 +4,14 @@
  */
 package com.android.inputmethod.latin.panel;
 
+import com.android.inputmethod.latin.theme.CustomTheme;
+import com.android.inputmethod.latin.theme.ThemeDrawables;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.AttributeSet;
@@ -85,6 +88,15 @@ public final class GraphiumPanelView extends FrameLayout implements ClipboardHis
         mText = getResources().getColor(dark ? R.color.gb_text_dark : R.color.gb_text_light, null);
         mHint = getResources().getColor(dark ? R.color.gb_hint_dark : R.color.gb_hint_light, null);
         mAccent = mFunctional;
+        final CustomTheme theme = CustomTheme.get(getContext());
+        if (theme.isActive()) {
+            mBackground = theme.color(CustomTheme.Role.BACKGROUND);
+            mKey = theme.color(CustomTheme.Role.KEY);
+            mFunctional = theme.color(CustomTheme.Role.FUNCTIONAL);
+            mText = theme.color(CustomTheme.Role.TEXT);
+            mHint = theme.color(CustomTheme.Role.HINT);
+            mAccent = mFunctional;
+        }
     }
 
     /** Shows [page], as high as [height] pixels, which is the height of the keyboard. */
@@ -122,7 +134,12 @@ public final class GraphiumPanelView extends FrameLayout implements ClipboardHis
 
     private void rebuild() {
         removeAllViews();
-        setBackgroundColor(mBackground);
+        final CustomTheme theme = CustomTheme.get(getContext());
+        if (theme.isActive()) {
+            setBackground(ThemeDrawables.background(getContext(), theme));
+        } else {
+            setBackgroundColor(mBackground);
+        }
         switch (mPage) {
             case MENU: buildMenu(); break;
             case CLIPBOARD: buildClipboard(); break;
@@ -186,7 +203,7 @@ public final class GraphiumPanelView extends FrameLayout implements ClipboardHis
     private View chip(final int icon, final String label, final OnClickListener click) {
         final LinearLayout c = row();
         c.setGravity(Gravity.CENTER_VERTICAL);
-        c.setPadding(dp(16), 0, dp(16), 0);
+        c.setPadding(dp(14), 0, dp(10), 0);
         c.setBackground(rounded(mKey, 28));
         c.setOnClickListener(click);
         final ImageView i = new ImageView(getContext());
@@ -195,8 +212,13 @@ public final class GraphiumPanelView extends FrameLayout implements ClipboardHis
         c.addView(i, new LinearLayout.LayoutParams(dp(26), dp(26)));
         final TextView t = label(label, 17, mText);
         final LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                ViewGroup.LayoutParams.MATCH_PARENT, 1f);
         tl.setMargins(dp(12), 0, 0, 0);
+        t.setMaxLines(1);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            t.setAutoSizeTextTypeUniformWithConfiguration(11, 17, 1, TypedValue.COMPLEX_UNIT_SP);
+        }
         c.addView(t, tl);
         final ImageView chevron = new ImageView(getContext());
         chevron.setImageResource(R.drawable.ic_gp_right);
@@ -427,9 +449,9 @@ public final class GraphiumPanelView extends FrameLayout implements ClipboardHis
 
         // Top block: left | up/select/down | right | select all/copy/paste.
         final LinearLayout top = row();
-        top.addView(arrowKey(R.drawable.ic_gp_left, KeyEvent.KEYCODE_DPAD_LEFT), cell(1f, 1f));
+        top.addView(arrowKey(R.drawable.ic_gp_left, KeyEvent.KEYCODE_DPAD_LEFT), cell(1f));
         final LinearLayout mid = column();
-        mid.addView(arrowKey(R.drawable.ic_gp_up, KeyEvent.KEYCODE_DPAD_UP), cell(1f, 1f));
+        mid.addView(arrowKey(R.drawable.ic_gp_up, KeyEvent.KEYCODE_DPAD_UP), stacked());
         final TextView select = keyLabel("Select", mSelecting ? mFunctional : mKey);
         select.setOnClickListener(new OnClickListener() {
             @Override public void onClick(final View v) {
@@ -437,14 +459,14 @@ public final class GraphiumPanelView extends FrameLayout implements ClipboardHis
                 rebuild();
             }
         });
-        mid.addView(select, cell(1f, 1f));
-        mid.addView(arrowKey(R.drawable.ic_gp_down, KeyEvent.KEYCODE_DPAD_DOWN), cell(1f, 1f));
+        mid.addView(select, stacked());
+        mid.addView(arrowKey(R.drawable.ic_gp_down, KeyEvent.KEYCODE_DPAD_DOWN), stacked());
         top.addView(mid, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
-        top.addView(arrowKey(R.drawable.ic_gp_right, KeyEvent.KEYCODE_DPAD_RIGHT), cell(1f, 1f));
+        top.addView(arrowKey(R.drawable.ic_gp_right, KeyEvent.KEYCODE_DPAD_RIGHT), cell(1f));
         final LinearLayout actions = column();
-        actions.addView(actionKey("Select all", android.R.id.selectAll), cell(1f, 1f));
-        actions.addView(actionKey("Copy", android.R.id.copy), cell(1f, 1f));
-        actions.addView(actionKey("Paste", android.R.id.paste), cell(1f, 1f));
+        actions.addView(actionKey("Select all", android.R.id.selectAll), stacked());
+        actions.addView(actionKey("Copy", android.R.id.copy), stacked());
+        actions.addView(actionKey("Paste", android.R.id.paste), stacked());
         top.addView(actions, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT,
                 1f));
         body.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0,
@@ -453,12 +475,12 @@ public final class GraphiumPanelView extends FrameLayout implements ClipboardHis
         // Bottom row: start of line, end of line, delete.
         final LinearLayout bottom = row();
         bottom.addView(arrowKey(R.drawable.ic_gp_first, KeyEvent.KEYCODE_MOVE_HOME),
-                cell(1.5f, 1f));
+                cell(1.5f));
         bottom.addView(arrowKey(R.drawable.ic_gp_last, KeyEvent.KEYCODE_MOVE_END),
-                cell(1.5f, 1f));
+                cell(1.5f));
         final ImageView del = iconKey(R.drawable.ic_gp_backspace, mFunctional);
         bindRepeat(del, KeyEvent.KEYCODE_DEL, false);
-        bottom.addView(del, cell(1f, 1f));
+        bottom.addView(del, cell(1f));
         body.addView(bottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0,
                 1f));
         root.addView(body, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0,
@@ -562,8 +584,18 @@ public final class GraphiumPanelView extends FrameLayout implements ClipboardHis
         return lp;
     }
 
-    private LinearLayout.LayoutParams cell(final float w, final float h) {
-        final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 0, w);
+    /** A key in a row: shares the width by [weight] and fills the height. */
+    private LinearLayout.LayoutParams cell(final float weight) {
+        return margins(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT,
+                weight));
+    }
+
+    /** A key in a column: fills the width and shares the height equally. */
+    private LinearLayout.LayoutParams stacked() {
+        return margins(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+    }
+
+    private LinearLayout.LayoutParams margins(final LinearLayout.LayoutParams lp) {
         lp.setMargins(dp(3), dp(3), dp(3), dp(3));
         return lp;
     }

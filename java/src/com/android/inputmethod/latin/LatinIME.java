@@ -16,6 +16,9 @@
 
 package com.android.inputmethod.latin;
 
+import android.content.SharedPreferences;
+import com.android.inputmethod.latin.theme.CustomTheme;
+import com.android.inputmethod.latin.theme.KeyboardThemeActivity;
 import static com.android.inputmethod.latin.common.Constants.ImeOption.FORCE_ASCII;
 import static com.android.inputmethod.latin.common.Constants.ImeOption.NO_MICROPHONE;
 import static com.android.inputmethod.latin.common.Constants.ImeOption.NO_MICROPHONE_COMPAT;
@@ -80,6 +83,7 @@ import com.android.inputmethod.keyboard.Keyboard;
 import com.android.inputmethod.keyboard.KeyboardActionListener;
 import com.android.inputmethod.keyboard.KeyboardId;
 import com.android.inputmethod.keyboard.KeyboardSwitcher;
+import com.android.inputmethod.keyboard.KeyboardTheme;
 import com.android.inputmethod.keyboard.MainKeyboardView;
 import com.android.inputmethod.latin.Suggest.OnGetSuggestedWordsCallback;
 import com.android.inputmethod.latin.SuggestedWords.SuggestedWordInfo;
@@ -93,7 +97,6 @@ import com.android.inputmethod.latin.permissions.PermissionsManager;
 import com.android.inputmethod.latin.personalization.PersonalizationHelper;
 import com.android.inputmethod.latin.settings.Settings;
 import com.android.inputmethod.latin.settings.SettingsActivity;
-import com.android.inputmethod.latin.settings.ThemeSettingsFragment;
 import com.android.inputmethod.latin.settings.SettingsValues;
 import com.android.inputmethod.latin.suggestions.SuggestionStripView;
 import com.android.inputmethod.latin.suggestions.SuggestionStripViewAccessor;
@@ -657,6 +660,9 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         final WindowManager wm = getSystemService(WindowManager.class);
         mDisplayContext = getDisplayContext();
         KeyboardSwitcher.init(this);
+        CustomTheme.get(this);
+        PreferenceManager.getDefaultSharedPreferences(this)
+                .registerOnSharedPreferenceChangeListener(mThemeListener);
         super.onCreate();
 
         mHandler.onCreate();
@@ -810,6 +816,9 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     public void onDestroy() {
         mDictionaryFacilitator.closeDictionaries();
         mSettings.onDestroy();
+        PreferenceManager.getDefaultSharedPreferences(this)
+                .unregisterOnSharedPreferenceChangeListener(mThemeListener);
+        mHandler.removeCallbacks(mApplyTheme);
         unregisterReceiver(mHideSoftInputReceiver);
         unregisterReceiver(mRingerModeChangeReceiver);
         unregisterReceiver(mDictionaryPackInstallReceiver);
@@ -941,8 +950,9 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
         @Override
         public void showThemeSettings() {
-            launchSettings(SettingsActivity.EXTRA_ENTRY_VALUE_LONG_PRESS_COMMA,
-                    ThemeSettingsFragment.class.getName());
+            mKeyboardSwitcher.hidePanel();
+            startActivity(new Intent(LatinIME.this, KeyboardThemeActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
         }
 
         @Override
@@ -1808,7 +1818,11 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
                         && (shouldShowImportantNotice
                                 || settingsValues.mShowsVoiceInputKey
                                 || areSuggestionCandidatesEnabled(settingsValues)));
-        mSuggestionStripView.updateVisibility(shouldShow, isFullscreenMode());
+        // GraphiumOS: the strip always stays, so that the menu is always reachable.
+        mSuggestionStripView.updateVisibility(true /* shouldBeVisible */, isFullscreenMode());
+        if (!shouldShow) {
+            mSuggestionStripView.showToolbarOnly();
+        }
         return shouldShow;
     }
 
@@ -2302,8 +2316,42 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         }
     }
 
+    // GraphiumOS: redraws the keyboard as soon as the theme screen saves a change. A field,
+    // because SharedPreferences keeps only a weak reference to its listeners.
+    private final SharedPreferences.OnSharedPreferenceChangeListener mThemeListener =
+            new SharedPreferences.OnSharedPreferenceChangeListener() {
+                @Override
+                public void onSharedPreferenceChanged(final SharedPreferences prefs,
+                        final String key) {
+                    if (CustomTheme.PREF_KEY.equals(key)
+                            || KeyboardTheme.LXX_KEYBOARD_THEME_KEY.equals(key)) {
+                        // Coalesce the changes of a dragged slider.
+                        mHandler.removeCallbacks(mApplyTheme);
+                        mHandler.postDelayed(mApplyTheme, 80);
+                    }
+                }
+            };
+
+    private final Runnable mApplyTheme = new Runnable() {
+        @Override
+        public void run() {
+            if (mKeyboardSwitcher.getMainKeyboardView() == null) return;
+            CustomTheme.get(mDisplayContext);
+            mKeyboardSwitcher.updateKeyboardTheme(mDisplayContext);
+            if (isInputViewShown()) {
+                loadKeyboard();
+                setNeutralSuggestionStrip();
+                setNavigationBarVisibility(true);
+            }
+        }
+    };
+
     /** The background color of the current keyboard theme (light, dark or Material You). */
     private int keyboardBackgroundColor() {
+        final CustomTheme theme = CustomTheme.current();
+        if (theme.isActive()) {
+            return 0xFF000000 | theme.color(CustomTheme.Role.BACKGROUND);
+        }
         final MainKeyboardView keyboardView = mKeyboardSwitcher.getMainKeyboardView();
         final Drawable background = keyboardView != null ? keyboardView.getBackground() : null;
         if (background instanceof ColorDrawable) {

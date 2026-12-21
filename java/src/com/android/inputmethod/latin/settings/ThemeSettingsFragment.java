@@ -16,6 +16,8 @@
 
 package com.android.inputmethod.latin.settings;
 
+import android.content.Intent;
+import com.android.inputmethod.latin.theme.KeyboardThemeActivity;
 import android.content.Context;
 import android.content.res.Resources;
 import android.os.Bundle;
@@ -73,6 +75,11 @@ public final class ThemeSettingsFragment extends SubScreenFragment
             pref.setOnRadioButtonClickedListener(this);
         }
         mSelectedThemeId = KeyboardTheme.getSelectedKeyboardThemeId(context);
+        // GraphiumOS
+        final Preference customize = new Preference(context);
+        customize.setTitle("Customize colors, keys and text");
+        customize.setIntent(new Intent(context, KeyboardThemeActivity.class));
+        screen.addPreference(customize);
     }
 
     @Override

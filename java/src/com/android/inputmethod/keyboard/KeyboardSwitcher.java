@@ -16,6 +16,8 @@
 
 package com.android.inputmethod.keyboard;
 
+import com.android.inputmethod.latin.theme.CustomTheme;
+import com.android.inputmethod.latin.theme.ThemeDrawables;
 import android.content.Context;
 import android.content.res.Resources;
 import android.util.Log;
@@ -70,6 +72,7 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
 
     private KeyboardTheme mKeyboardTheme;
     private Context mThemeContext;
+    private String mCustomThemeRaw = "";
 
     private static final KeyboardSwitcher sInstance = new KeyboardSwitcher();
 
@@ -104,9 +107,12 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
 
     private boolean updateKeyboardThemeAndContextThemeWrapper(final Context context,
             final KeyboardTheme keyboardTheme) {
+        final String customThemeRaw = CustomTheme.raw(context);
         if (mThemeContext == null || !keyboardTheme.equals(mKeyboardTheme)
+                || !customThemeRaw.equals(mCustomThemeRaw)
                 || !mThemeContext.getResources().equals(context.getResources())) {
             mKeyboardTheme = keyboardTheme;
+            mCustomThemeRaw = customThemeRaw;
             mThemeContext = new ContextThemeWrapper(context, keyboardTheme.mStyleId);
             KeyboardLayoutSet.onKeyboardThemeChanged();
             return true;
@@ -526,7 +532,22 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
         mEmojiPalettesView.setHardwareAcceleratedDrawingEnabled(
                 isHardwareAcceleratedDrawingEnabled);
         mEmojiPalettesView.setKeyboardActionListener(mLatinIME);
+        applyCustomTheme();
         return mCurrentInputView;
+    }
+
+    /** GraphiumOS: the background and bottom space of the user's theme. */
+    private void applyCustomTheme() {
+        final CustomTheme theme = CustomTheme.get(mThemeContext);
+        if (!theme.isActive()) return;
+        mMainKeyboardFrame.setBackground(ThemeDrawables.background(mThemeContext, theme));
+        mEmojiPalettesView.setBackground(ThemeDrawables.background(mThemeContext, theme));
+        final int bottom = Math.round(theme.get(CustomTheme.Level.BOTTOM_PADDING)
+                * mThemeContext.getResources().getDisplayMetrics().density);
+        for (final View view : new View[] {mKeyboardView, mEmojiPalettesView, mPanelView}) {
+            view.setPadding(view.getPaddingLeft(), view.getPaddingTop(),
+                    view.getPaddingRight(), view.getPaddingBottom() + bottom);
+        }
     }
 
     public int getKeyboardShiftMode() {

@@ -16,6 +16,7 @@
 
 package com.android.inputmethod.latin.suggestions;
 
+import com.android.inputmethod.latin.theme.CustomTheme;
 import android.content.Context;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
@@ -133,10 +134,15 @@ final class SuggestionStripLayoutHelper {
                 R.styleable.SuggestionStripView_suggestionStripOptions, 0);
         mAlphaObsoleted = ResourceUtils.getFraction(a,
                 R.styleable.SuggestionStripView_alphaObsoleted, 1.0f);
-        mColorValidTypedWord = a.getColor(R.styleable.SuggestionStripView_colorValidTypedWord, 0);
-        mColorTypedWord = a.getColor(R.styleable.SuggestionStripView_colorTypedWord, 0);
-        mColorAutoCorrect = a.getColor(R.styleable.SuggestionStripView_colorAutoCorrect, 0);
-        mColorSuggested = a.getColor(R.styleable.SuggestionStripView_colorSuggested, 0);
+        final CustomTheme custom = CustomTheme.get(context);
+        mColorValidTypedWord = custom.isActive() ? custom.color(CustomTheme.Role.SUGGESTION)
+                : a.getColor(R.styleable.SuggestionStripView_colorValidTypedWord, 0);
+        mColorTypedWord = custom.isActive() ? custom.color(CustomTheme.Role.SUGGESTION)
+                : a.getColor(R.styleable.SuggestionStripView_colorTypedWord, 0);
+        mColorAutoCorrect = custom.isActive() ? custom.color(CustomTheme.Role.ACCENT)
+                : a.getColor(R.styleable.SuggestionStripView_colorAutoCorrect, 0);
+        mColorSuggested = custom.isActive() ? custom.color(CustomTheme.Role.SUGGESTION)
+                : a.getColor(R.styleable.SuggestionStripView_colorSuggested, 0);
         mSuggestionsCountInStrip = a.getInt(
                 R.styleable.SuggestionStripView_suggestionsCountInStrip,
                 DEFAULT_SUGGESTIONS_COUNT_IN_STRIP);

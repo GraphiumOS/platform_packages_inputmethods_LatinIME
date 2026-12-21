@@ -16,6 +16,8 @@
 
 package com.android.inputmethod.keyboard;
 
+import com.android.inputmethod.latin.theme.CustomTheme;
+import com.android.inputmethod.latin.theme.ThemeDrawables;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Bitmap;
@@ -92,6 +94,9 @@ public class KeyboardView extends View {
     private final Drawable mKeyBackground;
     private final Drawable mFunctionalKeyBackground;
     private final Drawable mSpacebarBackground;
+    /** GraphiumOS: the user's theme, or null to draw the stock one. */
+    @Nullable
+    private final CustomTheme mCustomTheme;
     private final float mSpacebarIconWidthRatio;
     private final Rect mKeyBackgroundPadding = new Rect();
     private static final float KET_TEXT_SHADOW_RADIUS_DISABLED = -1.0f;
@@ -131,15 +136,26 @@ public class KeyboardView extends View {
 
         final TypedArray keyboardViewAttr = context.obtainStyledAttributes(attrs,
                 R.styleable.KeyboardView, defStyle, R.style.KeyboardView);
-        mKeyBackground = keyboardViewAttr.getDrawable(R.styleable.KeyboardView_keyBackground);
+        final CustomTheme theme = CustomTheme.get(context);
+        mCustomTheme = theme.isActive() ? theme : null;
+        final boolean isPopup = this instanceof MoreKeysKeyboardView;
+        final boolean themedPopup = isPopup && theme.themesPopups();
+        mKeyBackground = themedPopup ? ThemeDrawables.popupKey(context, theme)
+                : mCustomTheme == null
+                ? keyboardViewAttr.getDrawable(R.styleable.KeyboardView_keyBackground)
+                : ThemeDrawables.key(context, theme, CustomTheme.Role.KEY);
         mKeyBackground.getPadding(mKeyBackgroundPadding);
         final Drawable functionalKeyBackground = keyboardViewAttr.getDrawable(
                 R.styleable.KeyboardView_functionalKeyBackground);
-        mFunctionalKeyBackground = (functionalKeyBackground != null) ? functionalKeyBackground
-                : mKeyBackground;
+        mFunctionalKeyBackground = themedPopup ? mKeyBackground
+                : (mCustomTheme != null) ? ThemeDrawables.functionalKey(context, theme)
+                : (functionalKeyBackground != null) ? functionalKeyBackground : mKeyBackground;
         final Drawable spacebarBackground = keyboardViewAttr.getDrawable(
                 R.styleable.KeyboardView_spacebarBackground);
-        mSpacebarBackground = (spacebarBackground != null) ? spacebarBackground : mKeyBackground;
+        mSpacebarBackground = themedPopup ? mKeyBackground
+                : (mCustomTheme != null)
+                ? ThemeDrawables.key(context, theme, CustomTheme.Role.SPACEBAR)
+                : (spacebarBackground != null) ? spacebarBackground : mKeyBackground;
         mSpacebarIconWidthRatio = keyboardViewAttr.getFloat(
                 R.styleable.KeyboardView_spacebarIconWidthRatio, 1.0f);
         mKeyHintLetterPadding = keyboardViewAttr.getDimension(
@@ -163,6 +179,12 @@ public class KeyboardView extends View {
         keyAttr.recycle();
 
         mPaint.setAntiAlias(true);
+        if (themedPopup) {
+            setBackground(ThemeDrawables.popupPanel(context, theme, getBackground()));
+        } else if (mCustomTheme != null) {
+            // The keyboard frame behind draws one background under the keys and strip.
+            setBackgroundColor(Color.TRANSPARENT);
+        }
     }
 
     @Nullable
@@ -194,6 +216,7 @@ public class KeyboardView extends View {
         final int keyHeight = keyboard.mMostCommonKeyHeight - keyboard.mVerticalGap;
         mKeyDrawParams.updateParams(keyHeight, mKeyVisualAttributes);
         mKeyDrawParams.updateParams(keyHeight, keyboard.mKeyVisualAttributes);
+        if (mCustomTheme != null) mCustomTheme.applyColors(mKeyDrawParams);
         invalidateAllKeys();
         requestLayout();
     }
@@ -333,6 +356,8 @@ public class KeyboardView extends View {
         final KeyVisualAttributes attr = key.getVisualAttributes();
         final KeyDrawParams params = mKeyDrawParams.mayCloneAndUpdateParams(key.getHeight(), attr);
         params.mAnimAlpha = Constants.Color.ALPHA_OPAQUE;
+        // Keys with their own attributes get their own params, so apply the colors here too.
+        if (mCustomTheme != null) mCustomTheme.applyColors(params);
 
         if (!key.isSpacer()) {
             final Drawable background = key.selectBackgroundDrawable(
@@ -396,7 +421,8 @@ public class KeyboardView extends View {
         final String label = key.getLabel();
         if (label != null) {
             paint.setTypeface(key.selectTypeface(params));
-            paint.setTextSize(key.selectTextSize(params));
+            paint.setTextSize(key.selectTextSize(params)
+                    * (mCustomTheme == null ? 1.0f : mCustomTheme.textScale()));
             final float labelCharHeight = TypefaceUtils.getReferenceCharHeight(paint);
             final float labelCharWidth = TypefaceUtils.getReferenceCharWidth(paint);
 
@@ -426,8 +452,11 @@ public class KeyboardView extends View {
             if (key.isEnabled()) {
                 paint.setColor(key.selectTextColor(params));
                 // Set a drop shadow for the text if the shadow radius is positive value.
-                if (mKeyTextShadowRadius > 0.0f) {
-                    paint.setShadowLayer(mKeyTextShadowRadius, 0.0f, 0.0f, params.mTextShadowColor);
+                final float shadowRadius = mCustomTheme != null
+                        && mCustomTheme.get(CustomTheme.Flag.TEXT_SHADOW)
+                        ? 4.0f : mKeyTextShadowRadius;
+                if (shadowRadius > 0.0f) {
+                    paint.setShadowLayer(shadowRadius, 0.0f, 0.0f, params.mTextShadowColor);
                 } else {
                     paint.clearShadowLayer();
                 }
@@ -445,8 +474,10 @@ public class KeyboardView extends View {
 
         // Draw hint label.
         final String hintLabel = key.getHintLabel();
-        if (hintLabel != null) {
-            paint.setTextSize(key.selectHintTextSize(params));
+        if (hintLabel != null && (mCustomTheme == null
+                || mCustomTheme.get(CustomTheme.Flag.SHOW_HINTS))) {
+            paint.setTextSize(key.selectHintTextSize(params)
+                    * (mCustomTheme == null ? 1.0f : mCustomTheme.hintScale()));
             paint.setColor(key.selectHintTextColor(params));
             // TODO: Should add a way to specify type face for hint letters
             paint.setTypeface(Typeface.DEFAULT_BOLD);
@@ -500,6 +531,13 @@ public class KeyboardView extends View {
                 iconY = (keyHeight - iconHeight) / 2; // Align vertically center.
             }
             final int iconX = (keyWidth - iconWidth) / 2; // Align horizontally center.
+            if (mCustomTheme != null) {
+                final CustomTheme.Role role = key.getCode() == Constants.CODE_SPACE
+                        ? CustomTheme.Role.HINT
+                        : key.getCode() == Constants.CODE_EMOJI ? CustomTheme.Role.TEXT
+                        : CustomTheme.Role.FUNCTIONAL_TEXT;
+                icon.mutate().setColorFilter(mCustomTheme.color(role), PorterDuff.Mode.SRC_IN);
+            }
             drawIcon(canvas, icon, iconX, iconY, iconWidth, iconHeight);
         }
 
